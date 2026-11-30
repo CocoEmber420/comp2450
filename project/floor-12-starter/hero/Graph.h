@@ -199,7 +199,9 @@ public:
     //   new key and leaves an existing one untouched.)
     // Stub is a no-op, so roomCount() stays 0 and phase 1 FAILs.
     void addRoom(const std::string& room) {
-        (void)room;   // TODO Monday — ensure `room` is a key in adj_ (idempotent)
+        if (!adj_.count(room)) {
+            adj_[room] = {};
+        }
     }
 
     // Add an UNDIRECTED edge between `a` and `b`: make sure both rooms exist,
@@ -214,7 +216,10 @@ public:
     //     adj_[b].push_back(a);
     // Stub is a no-op, so no edges exist and phases 2–6 FAIL.
     void connect(const std::string& a, const std::string& b) {
-        (void)a; (void)b;   // TODO Monday — add BOTH directions of an undirected edge
+        addRoom(a);
+        addRoom(b);
+        adj_[a].push_back(b);
+        adj_[b].push_back(a);
     }
 
     // Return the rooms directly connected to `room` (a copy of its adjacency
@@ -232,8 +237,11 @@ public:
     //     return it->second;
     // Stub returns {}, so phases 3–6 FAIL.
     std::vector<std::string> neighbors(const std::string& room) const {
-        (void)room;
-        return {};   // TODO Monday — return room's adjacency list (find, not [])
+        auto it = adj_.find(room);
+        if (it == adj_.end()) {
+            return {};
+        }
+        return it->second;
     }
 
     // ----- Wednesday: cross it breadth-first (reuse the Queue) --------
