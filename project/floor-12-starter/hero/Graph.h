@@ -270,8 +270,27 @@ public:
     //     return false;
     // Stub returns false, so phase 4 FAILs.
     bool reachable(const std::string& from, const std::string& to) const {
-        (void)from; (void)to;
-        return false;   // TODO Wednesday — BFS from `from`, visited set, find `to`
+        if (!hasRoom(from) || !hasRoom(to)) {
+            return false;
+        }
+        Queue<std::string> frontier;
+        std::unordered_set<std::string> visited;
+        frontier.enqueue(from);
+        visited.insert(from);
+        while (!frontier.empty()) {
+            std::string here = frontier.front();
+            frontier.dequeue();
+            if (here == to) {
+                return true;
+            }
+            for (const std::string& next : neighbors(here)) {
+                if (!visited.count(next)) {
+                    visited.insert(next);
+                    frontier.enqueue(next);
+                }
+            }
+        }
+        return false;
     }
 
     // Return the rooms in BREADTH-FIRST visit order from `start` — start, then
@@ -297,8 +316,26 @@ public:
     //     return order;
     // Stub returns {}, so phase 5 FAILs.
     std::vector<std::string> bfsOrder(const std::string& start) const {
-        (void)start;
-        return {};   // TODO Wednesday — BFS visit order, each room once
+        std::vector<std::string> order;
+        if (!hasRoom(start)) {
+            return order;
+        }
+        Queue<std::string> frontier;
+        std::unordered_set<std::string> visited;
+        frontier.enqueue(start);
+        visited.insert(start);
+        while (!frontier.empty()) {
+            std::string here = frontier.front();
+            frontier.dequeue();
+            order.push_back(here);
+            for (const std::string& next : neighbors(here)) {
+                if (!visited.count(next)) {
+                    visited.insert(next);
+                    frontier.enqueue(next);
+                }
+            }
+        }
+        return order;
     }
 
     // ----- Friday: cross it depth-first (reuse the Stack) ------------
